@@ -68,36 +68,3 @@ int parse(int argc, char **argv, struct config *config)
 {
     return argp_parse(&argp, argc, argv, 0, 0, config);
 }
-
-// 1) struct argp_option -> describes options program accepts
-
-// 2) options ->
-// {name -> name that can represent the long option like --device-id,
-// key -> char that represent a short option like -i etc.,
-// arg -> if this is non-zero, option must be provided,
-// flags -> flags to be used with options, rarely needed,
-// doc -> becomes part of the auto generated help message}
-
-// 3) parse_opt(key, arg, state) -> this function is called whenever argp encounters an option
-// key -> the key defined in options
-// arg -> the argument supplied to the option by the user
-// argp_state *state -> argp creates this structure from argc, argv, and a void input pointer
-// which we can use to point to config struct
-
-// 4) struct argp -> connects options and parser
-//
-//               struct argp
-//                   |
-//       ____________|__________
-//      |                       |
-//  options                 parse_opt()
-// (What options?)    (What to do with options?)
-//
-// Fields:
-//      struct argp_option *options;
-//      error_t (*parser)(int key, char *arg, struct argp *state)
-//      const char *args_doc;
-//      const char *doc;
-//
-
-// 5) argp_parse(&argp, argc, argv, flags, &index, input) -> starts the parser
