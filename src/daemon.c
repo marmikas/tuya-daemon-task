@@ -5,14 +5,7 @@ int daemonize(void)
     pid_t pid;
 
     // 1) Set file mode creation mask to 0
-    umask(0); // remove file creation mask
-
-    // File creation mask:
-    // If umask = 0022, and permissions when creating a file are 0666:
-    //   0666
-    // - 0022
-    // ------
-    //   0644
+    umask(0);
 
     // 2) Call fork and have the parent exit
     // If pid < 0 - error
@@ -31,11 +24,8 @@ int daemonize(void)
     if (pid > 0)
     {
         // parent (exit to kill the parent proccess)
-        printf("Hello from parent, I'm gonna die now!\n");
         exit(EXIT_SUCCESS);
     }
-    printf("PID: %d\n", getpid());
-    printf("Hello from child! :)\n");
 
     // 3) Call setsid with no argument to detach from current terminal session
     if (setsid() < 0)
