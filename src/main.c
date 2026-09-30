@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "ram_info.h"
+#include "tuya/log.h"
 #include <syslog.h>
 #include "opt_conf.h"
 #include "daemon.h"

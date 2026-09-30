@@ -2,7 +2,6 @@
 #define TUYA_CLIENT_H
 
 #include "tuya/cJSON.h"
-#include "../certs/tuya_cacert.h"
 #include "tuya/tuya_log.h"
 #include "tuya/tuya_error_code.h"
 #include "tuya/system_interface.h"

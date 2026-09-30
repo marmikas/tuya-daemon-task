@@ -1,4 +1,5 @@
 #include "tuya_client.h"
+#include "../certs/tuya_cacert.h"
 
 static tuya_mqtt_context_t client_instance;
 
