@@ -1,0 +1,16 @@
+#include "ram_info.h"
+
+int get_ram_info(ram_t *total_ram, ram_t *free_ram, unsigned long *uptime)
+{
+    struct sysinfo info;
+    if (sysinfo(&info) == -1)
+    {
+        return -1;
+    }
+
+    *total_ram = (info.totalram * info.mem_unit) / (1024ULL * 1024ULL);
+    *free_ram = info.freeram * info.mem_unit / (1024ULL * 1024ULL);
+    *uptime = info.uptime;
+
+    return 0;
+}
