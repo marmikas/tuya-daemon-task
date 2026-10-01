@@ -11,5 +11,5 @@
 // info.memunit - Memory unit size in bytes
 typedef unsigned long long ram_t;
 
-int get_ram_info(ram_t *ram, ram_t *free_ram, unsigned long *uptime);
+void get_ram_info(ram_t *ram, ram_t *free_ram, unsigned long *uptime);
 #endif

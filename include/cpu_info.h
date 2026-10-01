@@ -10,5 +10,6 @@ typedef struct
 } cpu_time;
 
 double get_cpu_usage(void);
+cJSON *cpu_info_to_json(double cpu_usage);
 
 #endif

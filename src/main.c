@@ -9,13 +9,14 @@
 #include <signal.h>
 #include <sys/types.h>
 #include "tuya_client.h"
+#include "system_info.h"
 
 static volatile __sig_atomic_t stop_requested = 0;
 static void handle_shutdown(int sig);
 
 int main(int argc, char **argv)
 {
-
+    tuya_mqtt_context_t client_instance;
     struct sigaction sa;
     sa.sa_handler = handle_shutdown;
     sigemptyset(&sa.sa_mask);
@@ -52,7 +53,7 @@ int main(int argc, char **argv)
         }
     }
 
-    if (tuya_client_init(config.device_id, config.device_secret) != 0)
+    if (tuya_client_init(config.device_id, config.device_secret, &client_instance) != 0)
     {
 
         syslog(LOG_ERR, "Failed to initialize Tuya client");
@@ -60,38 +61,21 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    while (1 && !stop_requested)
+    while (!stop_requested)
     {
-        tuya_client_loop();
+        tuya_client_loop(&client_instance);
 
-        if (get_ram_info(&total_ram, &free_ram, &uptime) != 0)
-        {
-            syslog(LOG_ERR, "Failed to get RAM information (get_ram_info() failed).");
-            return -1;
-        }
+        get_ram_info(&total_ram, &free_ram, &uptime);
 
         cpu_usage = get_cpu_usage();
 
-        if (get_network_info(&info) != 0)
-        {
-            syslog(LOG_ERR, "Failed to get network interface info (get_if_info() failed).");
-            return -1;
-        }
+        get_network_info(&info);
 
-        tuya_report_system_info(
-            cpu_usage,
-            total_ram,
-            free_ram,
-            uptime,
-            info.interfaces[0].name,
-            info.interfaces[0].ip_address,
-            info.interfaces[0].netmask,
-            info.interfaces[0].rx_bytes,
-            info.interfaces[0].tx_bytes);
+        char *json = system_info_to_json(total_ram, free_ram, cpu_usage, uptime, &info);
+        tuya_report_system_info(json, &client_instance);
 
-        free(info.interfaces);
-        info.interfaces = NULL;
-        info.count = 0;
+        free_network_info(&info);
+        free(json);
         sleep(10);
     }
 
@@ -100,10 +84,8 @@ int main(int argc, char **argv)
         syslog(LOG_INFO, "Shutting down.");
     }
 
-    tuya_client_deinit();
-    free(info.interfaces);
-    info.interfaces = NULL;
-    info.count = 0;
+    tuya_client_deinit(&client_instance);
+    free_network_info(&info);
 
     closelog();
     return 0;

@@ -1,17 +1,26 @@
-CFLAGS = -Wall -Wextra -Werror -Iinclude -Ituya-sdk/include
+TARGET = tuya-daemon
 
-LDFLAGS = -Ltuya-sdk/lib -Wl,-rpath,'$$ORIGIN/tuya-sdk/lib'
+SDK_DIR = tuya-sdk
+SDK_BUILD_DIR = $(SDK_DIR)/build
+SDK_LIB_DIR = $(SDK_BUILD_DIR)/lib
+
+CFLAGS = -Wall -Wextra -Werror -Iinclude -I$(SDK_DIR)/include
+
+LDFLAGS = -L$(SDK_LIB_DIR) -Wl,-rpath,'$$ORIGIN/$(SDK_LIB_DIR)'
 
 LDLIBS = -llink_core -lutils_modules -lmiddleware_implementation -lplatform_port
-
-TARGET = tuya-daemon
 
 SRC = $(wildcard src/*.c)
 OBJ = $(SRC:src/%.c=build/%.o)
 
-.PHONY: all clean
+.PHONY: all sdk clean
 
-all: $(TARGET)
+all: sdk $(TARGET)
+
+sdk:
+	cmake -S $(SDK_DIR) -B $(SDK_BUILD_DIR)
+	cmake --build $(SDK_BUILD_DIR) -j$$(nproc)
+
 
 $(TARGET): $(OBJ)
 	$(CC) $(OBJ) -o $@ $(LDFLAGS) $(LDLIBS)
@@ -21,4 +30,4 @@ build/%.o: src/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -rf build $(TARGET)
+	rm -rf build $(TARGET) $(SDK_BUILD_DIR)

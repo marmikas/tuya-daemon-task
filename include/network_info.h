@@ -9,6 +9,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <tuya/cJSON.h>
+#include <syslog.h>
 
 typedef unsigned long long ull_t;
 
@@ -28,6 +30,9 @@ typedef struct
     size_t count;
 } network_info;
 
-int get_network_info(network_info *info);
+void free_network_info(network_info *info);
+void get_network_info(network_info *info);
+
+cJSON *network_info_to_json(const network_info *info);
 
 #endif
