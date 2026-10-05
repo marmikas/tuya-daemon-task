@@ -5,7 +5,7 @@
 #include "network_info.h"
 #include "ram_info.h"
 
-#include <tuya/cJSON.h>
+#include "cJSON.h"
 
 char *system_info_to_json(ram_t ram_total_value, ram_t ram_free_value, double cpu_usage, unsigned long uptime_value, const network_info *network);
 
