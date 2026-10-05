@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include <tuya/cJSON.h>
+#include "cJSON.h"
 #include <syslog.h>
 
 typedef unsigned long long ull_t;
